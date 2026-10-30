@@ -1,0 +1,18 @@
+[Unit]
+Description=Alacritty terminal daemon
+Documentation=man:alacritty(1)
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/alacritty --daemon
+Restart=on-failure
+# Every terminal and its children share this cgroup. The default policy
+# (stop) tears down the whole unit when the kernel OOM-kills any process
+# in it, so one runaway job would close every terminal.
+OOMPolicy=continue
+Slice=app-graphical.slice
+
+[Install]
+WantedBy=graphical-session.target

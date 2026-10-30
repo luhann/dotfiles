@@ -37,8 +37,9 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 ---------------------
 
 -- GUI apps go through `uwsm-app` for their own scope; the terminal doesn't,
--- as `alacritty msg` only talks to the daemon. uwsm-app is the shell client
--- for uwsm's app daemon: `uwsm app` starts a Python interpreter per launch.
+-- as `alacritty msg` only talks to the daemon (alacritty.service). uwsm-app
+-- is the shell client for uwsm's app daemon: `uwsm app` starts a Python
+-- interpreter per launch.
 local launch = "uwsm-app -- "
 local terminal = "alacritty"
 local browser = launch .. "{{ .browser }}"
@@ -82,12 +83,12 @@ end
 -------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Autostart/
--- waybar, dunst and hypridle are systemd services (graphical-session.target.wants);
--- the rest have no units, so they run as uwsm-app scopes.
+-- waybar, dunst, hypridle and the alacritty daemon are systemd services
+-- (graphical-session.target.wants); the rest have no units, so they run as
+-- uwsm-app scopes.
 hl.on("hyprland.start", function()
     local autostart = {
         "awww-daemon",
-        "alacritty --daemon",
     }
     for _, cmd in ipairs(autostart) do
         hl.exec_cmd(launch .. cmd)

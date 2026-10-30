@@ -18,6 +18,7 @@ bin/prime-run # nouveau offload wrapper, only for the hybrid-GPU laptop
 .config/mpv
 .config/pipewire
 .config/rofi
+.config/systemd/user/alacritty.service
 .config/systemd/user/atuin-daemon.service.d
 .config/systemd/user/default.target.wants
 .config/systemd/user/graphical-session.target.wants
