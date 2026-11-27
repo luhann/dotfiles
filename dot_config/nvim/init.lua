@@ -453,7 +453,8 @@ vim.diagnostic.config({
 
 vim.opt.undofile = true
 
-vim.opt.colorcolumn = "120"
+-- first column past the 128 line width air and ruff format to
+vim.opt.colorcolumn = "129"
 vim.opt.showmatch = true
 vim.opt.number = true
 vim.opt.relativenumber = true
