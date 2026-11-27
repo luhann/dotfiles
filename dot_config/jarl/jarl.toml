@@ -1,0 +1,6 @@
+[lint]
+default-exclude = true
+check-roxygen = true
+
+[lint.assignment]
+operator = "="
