@@ -41,10 +41,15 @@
   file-decoration-style = "{{ .colors.border }}" ul
   hunk-header-style = "{{ .colors.subtext0 }}" line-number
   hunk-header-decoration-style = "{{ .colors.border }}" box
+  # Moved lines arrive in git's bold magenta (old) and bold cyan (new); give
+  # both the change tint. Side-by-side already shows which side is which.
+  map-styles = bold purple => syntax "{{ .colors.diff_chg_bg }}", bold cyan => syntax "{{ .colors.diff_chg_bg }}"
   blame-palette = "{{ .colors.base }}" "{{ .colors.mantle }}" "{{ .colors.surface0 }}" "{{ .colors.surface1 }}"
 [diff]
   algorithm = histogram
   colorMoved = plain
+  # A block that moved and was re-indented still counts as moved
+  colorMovedWS = allow-indentation-change
   mnemonicPrefix = true
   renames = true
 [feature]
@@ -60,6 +65,10 @@
   diffFilter = delta --color-only
 [merge]
   conflictStyle = zdiff3
+[pull]
+  # Without a strategy a diverged pull stops with an error, and
+  # rebase.autoStash below only applies to rebasing pulls
+  rebase = true
 [push]
   autoSetupRemote = true
 [rebase]
