@@ -22,7 +22,27 @@ vim.api.nvim_create_autocmd("FileType", {
 
 vim.api.nvim_create_autocmd("FileType", {
   pattern = "haskell",
-  callback = function() vim.opt_local.makeprg = "cabal build" end,
+  -- cabal inside a project, otherwise compile the lone file with ghc. Both
+  -- compiler files bring a GHC errorformat, so :make fills the quickfix list.
+  callback = function()
+    -- files only: ghcup's ~/.cabal directory would otherwise match
+    local in_project = vim.fs.find(function(name)
+      return name == "cabal.project" or name:match("%.cabal$") ~= nil
+    end, {
+      upward = true,
+      type = "file",
+      path = vim.fs.dirname(vim.api.nvim_buf_get_name(0)),
+      limit = 1,
+    })[1]
+    if in_project then
+      vim.cmd.compiler("cabal")
+    else
+      vim.cmd.compiler("ghc")
+      -- objects out of the source dir; -Wall since lone files have no cabal
+      -- ghc-options (hls still needs an OPTIONS_GHC pragma to see it)
+      vim.opt_local.makeprg = "ghc -Wall -outputdir .ghc-build %"
+    end
+  end,
 })
 
 vim.api.nvim_create_autocmd("FileType", {

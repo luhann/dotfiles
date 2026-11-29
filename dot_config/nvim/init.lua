@@ -377,7 +377,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
     if not client or client.name ~= "rust_analyzer" then return end
 
     -- Both arrived in 0.12; older hosts go without. Lenses are enabled per
-    -- buffer, so other servers' lenses stay off.
+    -- buffer, so only servers that opt in here (and hls below) show them.
     if vim.lsp.codelens.enable then
       vim.lsp.codelens.enable(true, { bufnr = ev.buf })
     end
@@ -401,6 +401,19 @@ vim.api.nvim_create_autocmd("LspAttach", {
         end
       end)
     end, { buffer = ev.buf, desc = "Rust: expand macro" })
+  end,
+})
+
+-- hls lenses show the inferred signature above unannotated bindings; grx
+-- (nvim's default codelens.run map) inserts it
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = vim.api.nvim_create_augroup("hls", { clear = true }),
+  callback = function(ev)
+    local client = vim.lsp.get_client_by_id(ev.data.client_id)
+    if not client or client.name ~= "hls" then return end
+    if vim.lsp.codelens.enable then
+      vim.lsp.codelens.enable(true, { bufnr = ev.buf })
+    end
   end,
 })
 
