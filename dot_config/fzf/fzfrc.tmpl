@@ -8,9 +8,14 @@
 --height=90%
 --preview-window=wrap
 --marker="*"
+# FZF_DEFAULT_COMMAND runs fd with --color=always. Without --ansi the escape
+# codes are part of each line: they show up raw and break exact path queries.
+--ansi
 
-# patroclus
+# patroclus. The gutter is fzf's ▌ column on every row, drawn in bg+ unless
+# set; the background colour hides it.
 --color=fg:{{ .colors.text }},fg+:{{ .colors.bright_white }},bg+:{{ .colors.selection }}
+--color=gutter:{{ .colors.base }}
 --color=hl:{{ .colors.yellow }},hl+:{{ .colors.bright_yellow }}
 --color=prompt:{{ .colors.accent }},pointer:{{ .colors.accent }},marker:{{ .colors.accent }}
 --color=info:{{ .colors.subtext0 }},border:{{ .colors.border }},header:{{ .colors.blue }},spinner:{{ .colors.teal }}
