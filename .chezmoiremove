@@ -3,6 +3,18 @@
 .config/autostart/netbird.desktop
 # jarl's LSP config is in init.lua; this stray copy disagreed with it
 .config/nvim/lsp/jarl.lua
+# Copies from before the move into hypr/hyprland/, and hyprpaper's config
+# (awww replaced it). Nothing loads them.
+.config/hypr/envs.conf
+.config/hypr/hyprpaper.conf
+.config/hypr/keybindings.lua
+.config/hypr/rules.lua
+# Backups `alacritty migrate` leaves behind
+.config/alacritty/alacritty.toml.*.bak
+# fish 4.3's key-binding migration shim, done now every host is past 4.3
+.config/fish/conf.d/fish_frozen_key_bindings.fish
+# rustup's PATH hook; config.fish already adds ~/.cargo/bin
+.config/fish/conf.d/rustup.fish
 # Only added a FileChooser backend (kde) that is not installed; without it
 # the file matched the one xdg-desktop-portal-hyprland ships.
 .config/xdg-desktop-portal/hyprland-portals.conf
