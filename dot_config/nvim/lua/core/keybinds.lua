@@ -106,6 +106,11 @@ map("n", "<leader>xd", function() Snacks.picker.diagnostics_buffer() end,
   { desc = "Buffer diagnostics" })
 map("n", "<leader>xw", function() Snacks.picker.diagnostics() end, { desc = "Workspace diagnostics" })
 map("n", "<leader>fu", function() Snacks.picker.undo() end, { desc = "Undo history" })
+-- nvim 0.12's undo tree in a split; open() toggles it. Hosts on an older nvim
+-- don't have the package and keep <leader>fu alone.
+if pcall(vim.cmd.packadd, "nvim.undotree") then
+  map("n", "<leader>u", function() require("undotree").open() end, { desc = "Toggle undo tree" })
+end
 -- a count (`3z=`) still takes the nth suggestion directly, as in stock vim
 map("n", "z=", function()
   if vim.v.count > 0 then

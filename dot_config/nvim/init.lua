@@ -1,7 +1,3 @@
--- netrw is not used: the snacks explorer replaces it
-vim.g.loaded_netrw = 1
-vim.g.loaded_netrwPlugin = 1
-
 -- 24-bit colour
 vim.opt.termguicolors = true
 
@@ -271,6 +267,13 @@ require("lazy").setup({
       },
     },
   }
+}, {
+  performance = {
+    rtp = {
+      -- Bundled plugins never used here. netrw: the snacks explorer replaces it.
+      disabled_plugins = { "gzip", "netrwPlugin", "tarPlugin", "tohtml", "tutor", "zipPlugin" },
+    },
+  },
 })
 
 vim.lsp.inlay_hint.enable(true)
@@ -477,15 +480,24 @@ vim.opt.spell = true
 vim.opt.spelllang = "en_gb"
 vim.opt.spellsuggest = "best"
 vim.opt.pumheight = 10
+-- :s also lists every line it will change in a split, off-screen ones too
+vim.opt.inccommand = "split"
 
 vim.opt.expandtab = true
 vim.opt.tabstop = 2
 vim.opt.shiftwidth = 2
 vim.opt.autoread = true
-vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter" }, { command = "checktime" })
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter" }, {
+  group = vim.api.nvim_create_augroup("autoread", { clear = true }),
+  callback = function()
+    -- :checktime is E11 in the command-line window (q:)
+    if vim.fn.getcmdwintype() == "" then vim.cmd.checktime() end
+  end,
+})
 
 -- Briefly highlight yanked text
 vim.api.nvim_create_autocmd("TextYankPost", {
+  group = vim.api.nvim_create_augroup("highlight_yank", { clear = true }),
   callback = function() vim.hl.on_yank() end,
 })
 

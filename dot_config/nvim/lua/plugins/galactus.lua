@@ -87,35 +87,37 @@ ins_left {
   padding = { left = 0, right = 1 },
 }
 
+-- Mode colours from the patroclus palette. Built once: the colour function
+-- runs on every refresh, which includes every cursor move.
+local mode_color = {
+  n = colors.blue,    -- Normal: blue accent
+  i = colors.green,   -- Insert: green
+  v = colors.magenta, -- Visual: pink
+  [string.char(22)] = colors.magenta, -- Visual block
+  V = colors.magenta,
+  c = colors.yellow, -- Command: yellow
+  no = colors.red,
+  s = colors.orange,
+  S = colors.orange,
+  [string.char(19)] = colors.orange, -- Select block
+  ic = colors.yellow,
+  R = colors.violet,
+  Rv = colors.violet,
+  cv = colors.red,
+  ce = colors.red,
+  r = colors.cyan,
+  rm = colors.cyan,
+  ['r?'] = colors.cyan,
+  ['!'] = colors.red,
+  t = colors.teal, -- Terminal: teal
+}
+
 ins_left {
   -- mode component
   function()
     return ''
   end,
   color = function()
-    -- auto change color according to neovims mode, from the patroclus palette
-    local mode_color = {
-      n = colors.blue,    -- Normal: blue accent
-      i = colors.green,   -- Insert: green
-      v = colors.magenta, -- Visual: pink
-      [string.char(22)] = colors.magenta, -- Visual block
-      V = colors.magenta,
-      c = colors.yellow, -- Command: yellow
-      no = colors.red,
-      s = colors.orange,
-      S = colors.orange,
-      [string.char(19)] = colors.orange, -- Select block
-      ic = colors.yellow,
-      R = colors.violet,
-      Rv = colors.violet,
-      cv = colors.red,
-      ce = colors.red,
-      r = colors.cyan,
-      rm = colors.cyan,
-      ['r?'] = colors.cyan,
-      ['!'] = colors.red,
-      t = colors.teal, -- Terminal: teal
-    }
     return { fg = mode_color[vim.fn.mode()] or colors.fg }
   end,
   padding = { right = 1 },
