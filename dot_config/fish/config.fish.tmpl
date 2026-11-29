@@ -6,6 +6,9 @@
 {{- /* Debian ships bat and fd as batcat and fdfind. */ -}}
 {{- $bat := "bat" }}{{ if and (not (lookPath "bat")) (lookPath "batcat") }}{{ $bat = "batcat" }}{{ end -}}
 {{- $fd := "fd" }}{{ if and (not (lookPath "fd")) (lookPath "fdfind") }}{{ $fd = "fdfind" }}{{ end -}}
+# Newest TeX Live year installed. Globbed in `set`, where no match is an empty
+# list; as a command argument it would abort fish_add_path.
+set -l texlive ~/applications/texlive/*/bin/x86_64-linux
 # fish_add_path is idempotent; one call instead of one per directory saves ~8ms
 fish_add_path --global \
     ~/bin \
@@ -13,7 +16,7 @@ fish_add_path --global \
     ~/.local/bin \
     ~/.cabal/bin \
     ~/.ghcup/bin \
-    ~/applications/texlive/2026/bin/x86_64-linux \
+    $texlive[-1] \
     ~/applications/cmdstan/bin \
     ~/applications/xbps/usr/bin
 
@@ -63,35 +66,38 @@ if status --is-interactive
     # Interactive only, so scripts get the real commands. Functions, not
     # `alias`, which costs ~9ms at startup.
     function sudo --wraps=run0; run0 $argv; end
-    # Modern command replacements
+    # bash's !!: expands to the previous command anywhere on the line, so
+    # `sudo !!` works, and the full command is visible before it runs
+    function __last_history_item; echo -- $history[1]; end
+    abbr --add !! --position anywhere --function __last_history_item
+    # Modern command replacements. Only where the arguments carry over: fd
+    # and rg are not wrapped as find and grep, since their flags differ (rg's
+    # -r is --replace, so `grep -rn foo .` silently rewrote every match).
 {{- if lookPath $bat }}
     function cat --wraps={{ $bat }}; {{ $bat }} --paging=never $argv; end
 {{- end }}
 {{- if lookPath "eza" }}
     function ls --wraps=eza; eza --long --header --git --color=auto --group-directories-first $argv; end
 {{- end }}
-{{- if lookPath $fd }}
-    function find --wraps={{ $fd }}; {{ $fd }} $argv; end
-{{- end }}
 {{- if lookPath "btop" }}
     function top --wraps=btop; btop $argv; end
-{{- end }}
-{{- if lookPath "rg" }}
-    function grep --wraps=rg; rg $argv; end
 {{- end }}
 {{- if lookPath "nvim" }}
     function vim --wraps=nvim; nvim $argv; end
 {{- end }}
 
     # System management
-    function off; sudo poweroff; end
-    function cp --wraps=cp; command cp -v --reflink=auto $argv; end
+    # logind allows the logged-in user to power off without run0
+    function off; systemctl poweroff; end
+    # coreutils 9.0+ reflinks by default
+    function cp --wraps=cp; command cp -v $argv; end
     function mv --wraps=mv; command mv -v $argv; end
     function xo --wraps=xdg-open; xdg-open $argv; end
 
     # Process management
     function psa; ps aux $argv; end
-    function psg; ps aux | rg -i $argv; end
+    # pgrep: no match on its own process, as `ps aux | rg` had
+    function psg --wraps=pgrep; pgrep --list-full --full --ignore-case $argv; end
 
     # Helper utilities
     function preview --wraps=fzf; fzf --preview '{{ $bat }} --color=always {}' $argv; end
@@ -114,8 +120,9 @@ if status --is-interactive
     # OS-specific package management
 {{- if $isGentoo }}
     abbr --add einstall "sudo emerge --ask --verbose"
-    abbr --add eremove "sudo emerge --ask --depclean"
-    abbr --add eupdate "sudo emerge --ask --verbose --quiet --newuse --update --deep @world"
+    # --changed-use: rebuild only when an enabled flag changes, not whenever
+    # an ebuild's IUSE does
+    abbr --add eupdate "sudo emerge --ask --verbose --update --deep --changed-use @world"
     abbr --add edepclean "sudo emerge --ask --depclean"
     abbr --add esync "sudo eix-sync"
     abbr --add esearch "eix"
