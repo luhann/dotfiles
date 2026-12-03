@@ -15,12 +15,16 @@ vim.filetype.add({
 })
 
 -- Auto-set compiler for specific languages
+local compiler_group = vim.api.nvim_create_augroup("filetypes_compiler", { clear = true })
+
 vim.api.nvim_create_autocmd("FileType", {
+  group = compiler_group,
   pattern = { "c", "cpp" },
   callback = function() vim.opt_local.makeprg = "make" end,
 })
 
 vim.api.nvim_create_autocmd("FileType", {
+  group = compiler_group,
   pattern = "haskell",
   -- cabal inside a project, otherwise compile the lone file with ghc. Both
   -- compiler files bring a GHC errorformat, so :make fills the quickfix list.
@@ -46,12 +50,18 @@ vim.api.nvim_create_autocmd("FileType", {
 })
 
 vim.api.nvim_create_autocmd("FileType", {
+  group = compiler_group,
   pattern = "python",
   callback = function() vim.opt_local.makeprg = "python3 %" end, -- Runs current file
 })
 
 vim.api.nvim_create_autocmd("FileType", {
+  group = compiler_group,
   pattern = "rust",
-  callback = function() vim.opt_local.makeprg = "cargo build" end,
+  callback = function()
+    -- Bundled compiler/cargo.vim brings rustc/cargo errorformat for quickfix
+    vim.cmd.compiler("cargo")
+    vim.opt_local.makeprg = "cargo build"
+  end,
 })
 
