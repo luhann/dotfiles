@@ -254,10 +254,17 @@ ins_right {
 -- refresh, so the * reflects the last one.
 if vim.fn.executable('jj') == 1 then
   local template = [[if(current_working_copy, change_id.shortest(4) ++ if(empty, "", "*") ++ if(conflict, "!", "")) ++ if(local_bookmarks, " (" ++ local_bookmarks.map(|b| b.name()).join(",") ++ ")")]]
-  local function refresh(buf)
-    local root = vim.bo[buf].buftype == '' and vim.fs.root(buf, '.jj')
+  -- Cache per repo root so switching splits inside one repo doesn't respawn jj.
+  -- false marks "checked, empty" as distinct from nil ("not yet checked").
+  local jj_by_root = {}
+  local function refresh(buf, force)
+    local root = vim.bo[buf].buftype == '' and vim.fs.root(buf, '.jj') or nil
     if not root then
       vim.b[buf].jj = nil
+      return
+    end
+    if not force and jj_by_root[root] ~= nil then
+      vim.b[buf].jj = jj_by_root[root] or nil
       return
     end
     vim.system(
@@ -265,19 +272,32 @@ if vim.fn.executable('jj') == 1 then
         '-r', '@ | heads(::@ & bookmarks())', '-T', template },
       { cwd = root, text = true },
       vim.schedule_wrap(function(result)
-        if vim.api.nvim_buf_is_valid(buf) then
-          local rev = result.code == 0 and vim.trim(result.stdout) or ''
-          vim.b[buf].jj = rev ~= '' and rev or nil
+        local rev = result.code == 0 and vim.trim(result.stdout) or ''
+        local value = rev ~= '' and rev or nil
+        jj_by_root[root] = value or false
+        if vim.api.nvim_buf_is_valid(buf) and vim.b[buf].jj ~= value then
+          vim.b[buf].jj = value
+          if buf == vim.api.nvim_get_current_buf() then
+            lualine.refresh({ place = { 'statusline' } })
+          end
         end
       end)
     )
   end
-  vim.api.nvim_create_autocmd({ 'BufEnter', 'BufWritePost', 'FocusGained' }, {
-    group = vim.api.nvim_create_augroup('galactus_jj', { clear = true }),
-    callback = function(ev) refresh(ev.buf) end,
+  local jj_group = vim.api.nvim_create_augroup('galactus_jj', { clear = true })
+  vim.api.nvim_create_autocmd('BufEnter', {
+    group = jj_group,
+    callback = function(ev) refresh(ev.buf, false) end,
+  })
+  vim.api.nvim_create_autocmd({ 'BufWritePost', 'FocusGained', 'TermLeave' }, {
+    group = jj_group,
+    callback = function(ev)
+      jj_by_root = {}
+      refresh(ev.buf, true)
+    end,
   })
   -- lualine loads on VeryLazy, after the first buffer's BufEnter
-  refresh(vim.api.nvim_get_current_buf())
+  refresh(vim.api.nvim_get_current_buf(), true)
 end
 
 ins_right {
