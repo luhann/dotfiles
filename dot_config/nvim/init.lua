@@ -38,6 +38,7 @@ require("lazy").setup({
     end,
     opts = {
       spec = {
+        { "<leader>a", group = "ai" },
         { "<leader>b", group = "buffer" },
         { "<leader>f", group = "find" },
         { "<leader>g", group = "git (repo)" },
@@ -78,10 +79,7 @@ require("lazy").setup({
       -- normal mode only: the default also fires a documentHighlight request
       -- on every typing pause in insert and cmdline mode
       words = { modes = { "n" } },
-      terminal = {
-        -- snacks' double-<Esc> would shadow the global t-mode <Esc> in keybinds
-        win = { keys = { term_normal = false } },
-      },
+      terminal = {},
       picker = {
         sources = {
           explorer = {
@@ -122,6 +120,19 @@ require("lazy").setup({
         map("n", "<leader>hd", gs.diffthis, "Diff buffer against index")
         map({ "o", "x" }, "ih", gs.select_hunk, "Inner hunk")
       end,
+    },
+  },
+  {
+    "folke/sidekick.nvim",
+    cmd = "Sidekick",
+    opts = {
+      -- Copilot LSP Next Edit Suggestions; off when using CLI agents alone
+      nes = { enabled = false },
+      cli = {
+        tools = {
+          agy = { cmd = { "agy" } },
+        },
+      },
     },
   },
 
@@ -488,8 +499,9 @@ vim.opt.inccommand = "split"
 vim.opt.expandtab = true
 vim.opt.tabstop = 2
 vim.opt.shiftwidth = 2
+vim.opt.updatetime = 250
 vim.opt.autoread = true
-vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter" }, {
+vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "TermLeave" }, {
   group = vim.api.nvim_create_augroup("autoread", { clear = true }),
   callback = function()
     -- :checktime is E11 in the command-line window (q:)

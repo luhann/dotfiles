@@ -59,7 +59,9 @@ map("n", "<leader>th", function() Snacks.terminal.toggle(nil, { count = 1, win =
   { desc = "Terminal Horizontal" })
 map("n", "<leader>tv", function() Snacks.terminal.toggle(nil, { count = 2, win = { position = "right" } }) end,
   { desc = "Terminal Vertical" })
-map("t", "<Esc>", [[<C-\><C-n>]], { desc = "Exit Terminal Mode" })
+-- Keep <Esc> free for TUI apps (Claude Code, arf, fzf); snacks.terminal also
+-- provides zero-delay double-<Esc> in shell splits
+map("t", "<C-]>", [[<C-\><C-n>]], { desc = "Exit terminal mode" })
 
 -- Replace submenu
 map("n", "<leader>rs", ":%s/\\<<C-r><C-w>\\>/", { desc = "Search/Replace word under cursor" })
@@ -133,3 +135,16 @@ map("n", "<leader>bd", function() Snacks.bufdelete() end, { desc = "Delete buffe
 -- LSP reference jumps (snacks.words)
 map("n", "]r", function() Snacks.words.jump(vim.v.count1) end, { desc = "Next reference" })
 map("n", "[r", function() Snacks.words.jump(-vim.v.count1) end, { desc = "Previous reference" })
+
+-- AI CLI (sidekick.nvim); registered here rather than via lazy's `keys` so
+-- :Lazy doesn't list every mapping on the unloaded row. require() still
+-- lazy-loads the plugin on first use.
+map({ "n", "t", "i", "x" }, "<c-.>", function() require("sidekick.cli").toggle() end, { desc = "AI: toggle CLI" })
+map("n", "<leader>aa", function() require("sidekick.cli").toggle() end, { desc = "Toggle AI CLI" })
+map("n", "<leader>as", function() require("sidekick.cli").select({ filter = { installed = true } }) end,
+  { desc = "Select AI CLI" })
+map("n", "<leader>ad", function() require("sidekick.cli").close() end, { desc = "Detach AI session" })
+map({ "n", "x" }, "<leader>at", function() require("sidekick.cli").send({ msg = "{this}" }) end, { desc = "Send this" })
+map("n", "<leader>af", function() require("sidekick.cli").send({ msg = "{file}" }) end, { desc = "Send file" })
+map("x", "<leader>av", function() require("sidekick.cli").send({ msg = "{selection}" }) end, { desc = "Send selection" })
+map({ "n", "x" }, "<leader>ap", function() require("sidekick.cli").prompt() end, { desc = "Select prompt" })
