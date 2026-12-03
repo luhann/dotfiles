@@ -27,7 +27,7 @@ require("lazy").setup({
     event = "VeryLazy",
     config = function() require("plugins.galactus") end,
   },
-  "nvim-tree/nvim-web-devicons",
+  { "nvim-tree/nvim-web-devicons", lazy = true },
 
   -- Editor enhancements
   {
@@ -149,7 +149,12 @@ require("lazy").setup({
         -- injected into string literals elsewhere
         "regex",
       }
-      ts.install(languages)
+      -- Run on a fresh host (or to pull injected-only parsers like
+      -- markdown_inline and regex that never fire FileType); regular startups
+      -- skip scanning all 33 parsers and let the FileType hook install on demand.
+      vim.api.nvim_create_user_command("TSInstallDeclared", function()
+        ts.install(languages)
+      end, { desc = "Install all declared treesitter parsers" })
 
       local declared = {}
       for _, lang in ipairs(languages) do
