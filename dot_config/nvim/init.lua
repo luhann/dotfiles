@@ -282,21 +282,12 @@ require("lazy").setup({
 })
 
 vim.lsp.inlay_hint.enable(true)
-vim.lsp.enable("air")
-vim.lsp.enable("jarl")
-vim.lsp.enable("hls")
-vim.lsp.enable("lua_ls")
-vim.lsp.enable("rust_analyzer")
-vim.lsp.enable("texlab")
-vim.lsp.enable("tinymist")
-vim.lsp.enable("ty")
-vim.lsp.enable("ruff")
 
 vim.lsp.config("jarl", {
   cmd = { 'jarl', 'server' },
   filetypes = { 'r', 'rmd', 'quarto' },
   root_dir = function(bufnr, on_dir)
-    on_dir(vim.fs.root(bufnr, '.git') or vim.uv.os_homedir())
+    on_dir(vim.fs.root(bufnr, { 'jarl.toml', 'DESCRIPTION', '.jj', '.git' }) or vim.uv.os_homedir())
   end,
   on_attach = function(client, bufnr)
     -- Tell Neovim NOT to use Jarl for general file formatting
@@ -438,9 +429,21 @@ vim.lsp.config("tinymist", {
   }
 })
 
+vim.lsp.enable({
+  "air",
+  "jarl",
+  "hls",
+  "lua_ls",
+  "rust_analyzer",
+  "texlab",
+  "tinymist",
+  "ty",
+  "ruff",
+})
+
 -- Format on save, for the servers whose output is the project's formatter.
 -- Everything else stays manual on <leader>lf.
-local format_on_save = { rust_analyzer = true, ruff = true, air = true }
+local format_on_save = { rust_analyzer = true, ruff = true, air = true, tinymist = true }
 local format_group = vim.api.nvim_create_augroup("format_on_save", { clear = true })
 vim.api.nvim_create_autocmd("LspAttach", {
   group = format_group,
