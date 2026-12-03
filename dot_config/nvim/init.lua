@@ -6,7 +6,7 @@ vim.g.mapleader = " "       -- Make sure to set `mapleader` before lazy so your 
 vim.g.maplocalleader = "\\" -- Same for `maplocalleader`
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not (vim.uv or vim.loop).fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
   vim.fn.system({
     "git",
     "clone",
@@ -276,7 +276,7 @@ require("lazy").setup({
   performance = {
     rtp = {
       -- Bundled plugins never used here. netrw: the snacks explorer replaces it.
-      disabled_plugins = { "gzip", "netrwPlugin", "tarPlugin", "tohtml", "tutor", "zipPlugin" },
+      disabled_plugins = { "gzip", "netrwPlugin", "tarPlugin", "tutor", "zipPlugin" },
     },
   },
 })
@@ -375,14 +375,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
     local client = vim.lsp.get_client_by_id(ev.data.client_id)
     if not client or client.name ~= "rust_analyzer" then return end
 
-    -- Both arrived in 0.12; older hosts go without. Lenses are enabled per
-    -- buffer, so only servers that opt in here (and hls below) show them.
-    if vim.lsp.codelens.enable then
-      vim.lsp.codelens.enable(true, { bufnr = ev.buf })
-    end
-    if vim.lsp.on_type_formatting then
-      vim.lsp.on_type_formatting.enable(true, { client_id = client.id })
-    end
+    -- Lenses are enabled per buffer, so only servers that opt in here (and hls
+    -- below) show them.
+    vim.lsp.codelens.enable(true, { bufnr = ev.buf })
+    vim.lsp.on_type_formatting.enable(true, { client_id = client.id })
 
     local function request(method, handler)
       client:request(method, vim.lsp.util.make_position_params(0, client.offset_encoding), handler, ev.buf)
@@ -410,9 +406,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(ev)
     local client = vim.lsp.get_client_by_id(ev.data.client_id)
     if not client or client.name ~= "hls" then return end
-    if vim.lsp.codelens.enable then
-      vim.lsp.codelens.enable(true, { bufnr = ev.buf })
-    end
+    vim.lsp.codelens.enable(true, { bufnr = ev.buf })
   end,
 })
 
@@ -523,6 +517,10 @@ vim.opt.foldnestmax = 4
 -- patroclus: generated from ~/dev/patroclus/design.yaml, so the editor,
 -- the statusline and the terminal all read from one palette.
 vim.cmd.colorscheme("patroclus")
+
+-- Neovim 0.12 built-ins: redesigned cmdline/message/pager UI and :DiffTool
+require("vim._core.ui2").enable()
+vim.cmd.packadd("nvim.difftool")
 
 -- core functionality
 require("core.keybinds")
