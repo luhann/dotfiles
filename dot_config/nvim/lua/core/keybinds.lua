@@ -27,8 +27,8 @@ end, { desc = "Toggle line wrap" })
 map("n", ";", ":")
 map("n", ",", ";", { desc = "Repeat last f/t jump" })
 
--- F11 toggles spellcheck
-map({ "n", "i" }, "<F11>", function() vim.o.spell = not vim.o.spell end, { desc = "Toggle spellcheck" })
+-- F11 toggles spellcheck (window-local, so it doesn't leak into other splits or bigfiles)
+map({ "n", "i" }, "<F11>", function() vim.wo.spell = not vim.wo.spell end, { desc = "Toggle spellcheck" })
 
 -- File explorer
 map("n", "<leader>e", function() Snacks.explorer() end, { desc = "Toggle explorer" })
