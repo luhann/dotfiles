@@ -3,7 +3,7 @@
  * Themed by patroclus
  */
 configuration {
-    terminal: "alacritty";
+    terminal: "rio";
     font: "Iosevka Nerd Font 11";
     show-icons: true;
     cycle: true;

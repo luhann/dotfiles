@@ -14,9 +14,11 @@ bin/prime-run # nouveau offload wrapper, only for the hybrid-GPU laptop
 .config/alacritty
 .config/autostart
 .config/dunst
+.config/fontconfig
 .config/hypr
 .config/mpv
 .config/pipewire
+.config/rio
 .config/rofi
 .config/systemd/user/alacritty.service
 .config/systemd/user/atuin-daemon.service.d

@@ -4,18 +4,19 @@
 --
 -- See https://wiki.hypr.land/Configuring/Basics/Binds/
 
-local launch      = HY.launch
-local terminal    = HY.terminal
-local browser     = HY.browser
-local fileManager = HY.fileManager
-local menu        = HY.menu
-local mainMod     = HY.mainMod
+local launch        = HY.launch
+local terminal      = HY.terminal
+local terminalFloat = HY.terminalFloat
+local browser       = HY.browser
+local fileManager   = HY.fileManager
+local menu          = HY.menu
+local mainMod       = HY.mainMod
 
 -- Applications
-hl.bind(mainMod .. " + Return",         hl.dsp.exec_cmd(terminal .. " msg create-window"))
-hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.exec_cmd(terminal .. " msg create-window --class floating"))
+hl.bind(mainMod .. " + Return",         hl.dsp.exec_cmd(terminal))
+hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.exec_cmd(terminalFloat))
 hl.bind(mainMod .. " + E",              hl.dsp.exec_cmd(fileManager))
-hl.bind(mainMod .. " + SHIFT + E",      hl.dsp.exec_cmd(terminal .. " msg create-window --class floating -e fish -c yazi"))
+hl.bind(mainMod .. " + SHIFT + E",      hl.dsp.exec_cmd(terminalFloat .. " -e fish -c yazi"))
 hl.bind(mainMod .. " + R",              hl.dsp.exec_cmd(browser))
 
 -- Session / window management
@@ -117,6 +118,15 @@ local mediaBinds = {
 for _, b in ipairs(mediaBinds) do
     hl.bind(b.key, hl.dsp.exec_cmd(b.cmd), { locked = true, repeating = b.repeating })
 end
+
+-- Laptop Fn row (doppel's ThinkPad): F9 shows the last notification, as the
+-- waybar notification icon's right-click does. F7 (XF86Display), F10/F11
+-- (XF86PickupPhone/HangupPhone) and F12 (XF86Favorites) are left free.
+hl.bind("XF86NotificationCenter", hl.dsp.exec_cmd("dunstctl history-pop"))
+
+-- Screenshots to the clipboard: PrtSc takes every screen, Fn+PrtSc a dragged region.
+hl.bind("Print",                   hl.dsp.exec_cmd("grim - | wl-copy"))
+hl.bind("XF86SelectiveScreenshot", hl.dsp.exec_cmd('region=$(slurp) && grim -g "$region" - | wl-copy'))
 
 --------------------
 ---- GESTURES ----

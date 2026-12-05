@@ -1,0 +1,132 @@
+confirm-before-quit = false
+# Alacritty's history; Rio defaults to 10000. Undocumented in rio(5).
+scrollback-history-limit = 50000
+# Undocumented in rio(5). Brings the cell to Alacritty's 8x19 px from 8x18.
+line-height = 1.06
+# Alacritty has no padding; Rio defaults to 2 px on every side, here and in
+# [panel]. A further 2 px at the top is hard-coded on Linux.
+margin = [0]
+
+[panel]
+margin = [0]
+
+[window]
+decorations = "Disabled"
+
+[navigation]
+mode = "Plain"
+
+[cursor]
+shape = "block"
+blinking = false
+
+[fonts]
+# Rio's size is pixels: 14 is Alacritty's 10.5 pt.
+size = 14.0
+# Rio ignores fontconfig, so Alacritty's hintslight doesn't reach it. Off is
+# the nearest Rio gets: it has no light setting.
+hinting = false
+# Rio finds the fonts named here itself rather than asking fontconfig; only
+# its fallback for glyphs no loaded font has goes through fontconfig.
+additional-dirs = ["{{ .chezmoi.homeDir }}/.fonts/truetype/blexmono"]
+# Plex's stylistic sets: ss01 single-storey a, ss02 single-storey g,
+# ss03 slashed zero, ss04 plain zero. Plex has no ligatures.
+features = []
+# Plex has no ● (U+25CF, Claude Code's bullet on Linux). Rio's own fallback
+# picks Liberation Mono; Alacritty, via fontconfig, Liberation Sans. Same font
+# here, though Rio still sets fallback glyphs ~2 px higher than Alacritty.
+# rio(5) documents this as { chars, family }; the source wants these keys,
+# and end is exclusive.
+#
+# JuliaMono (media-fonts/juliamono) takes every super- and subscript, so runs
+# like σ²ₐᵣ or aₙ₊₁ come from one font; Plex's own are tiny. Order matters:
+# for a glyph Plex lacks, Rio tries each font loaded here in turn before it
+# asks fontconfig. JuliaMono first makes it that fallback for Greek, maths,
+# 𝒩, multi-line brackets (⎛⎜⎝ join up) and Claude Code's ⎿ and spinner.
+# Without it, Liberation Sans answered first. A family that isn't installed
+# gets a "Font(s) not found" warning.
+#
+# Mapped ranges beat the primary font too, so the maths blocks below go to
+# JuliaMono whole rather than mixing in Plex's few arrows and operators.
+symbol-map = [
+  { start = "00B2", end = "00B4", font-family = "JuliaMono" }, # ² ³
+  { start = "00B9", end = "00BA", font-family = "JuliaMono" }, # ¹
+  { start = "1D2C", end = "1DC0", font-family = "JuliaMono" }, # modifier letters, ᵢ ᵣ ᵤ ᵥ
+  { start = "2032", end = "2038", font-family = "JuliaMono" }, # primes
+  { start = "2070", end = "20A0", font-family = "JuliaMono" }, # superscripts and subscripts
+  { start = "20D0", end = "2100", font-family = "JuliaMono" }, # combining marks for symbols (vector arrows)
+  { start = "2100", end = "2150", font-family = "JuliaMono" }, # letterlike, ℝ ℕ ℓ ℏ
+  { start = "2190", end = "2300", font-family = "JuliaMono" }, # arrows, mathematical operators
+  { start = "2308", end = "230C", font-family = "JuliaMono" }, # ceiling, floor
+  { start = "27C0", end = "2800", font-family = "JuliaMono" }, # misc maths symbols-A, supplemental arrows-A
+  { start = "2900", end = "2B00", font-family = "JuliaMono" }, # supplemental arrows-B to supplemental operators
+  { start = "2C7C", end = "2C7D", font-family = "JuliaMono" }, # ⱼ
+  { start = "1D400", end = "1D800", font-family = "JuliaMono" }, # mathematical alphanumerics, 𝒩
+  { start = "25CF", end = "25D0", font-family = "Liberation Sans" },
+]
+# Text (450), as in Alacritty. Rio only renders greyscale, which measures ~7%
+# less ink than Alacritty's subpixel; Medium (500) measured ~4% more. Text
+# looked closer side by side.
+regular = { family = "BlexMono Nerd Font Mono", style = "Normal", weight = 450 }
+italic = { family = "BlexMono Nerd Font Mono", style = "Italic", weight = 450 }
+bold = { family = "BlexMono Nerd Font Mono", style = "Normal", weight = 700 }
+bold-italic = { family = "BlexMono Nerd Font Mono", style = "Italic", weight = 700 }
+
+[colors]
+background = "{{ .colors.base }}"
+foreground = "{{ .colors.text }}"
+cursor = "{{ .colors.accent }}"
+vi-cursor = "{{ .colors.accent }}"
+selection-background = "{{ .colors.selection }}"
+selection-foreground = "{{ .colors.text }}"
+search-match-background = "{{ .colors.surface1 }}"
+search-match-foreground = "{{ .colors.text }}"
+search-focused-match-background = "{{ .colors.accent }}"
+search-focused-match-foreground = "{{ .colors.base }}"
+split = "{{ .colors.border }}"
+black = "{{ .colors.surface1 }}"
+red = "{{ .colors.red }}"
+green = "{{ .colors.green }}"
+yellow = "{{ .colors.yellow }}"
+blue = "{{ .colors.blue }}"
+magenta = "{{ .colors.mauve }}"
+cyan = "{{ .colors.teal }}"
+white = "{{ .colors.subtext1 }}"
+light-black = "{{ .colors.bright_black }}"
+light-red = "{{ .colors.bright_red }}"
+light-green = "{{ .colors.bright_green }}"
+light-yellow = "{{ .colors.bright_yellow }}"
+light-blue = "{{ .colors.bright_blue }}"
+light-magenta = "{{ .colors.bright_magenta }}"
+light-cyan = "{{ .colors.bright_cyan }}"
+light-white = "{{ .colors.bright_white }}"
+
+# Ctrl+click opens URLs and paths, through xdg-open. Rio's default needs
+# Alt; Shift would clash, as Shift+click extends an existing selection.
+# A rule replaces Rio's built-in one, so this regex is Rio 0.5.32's
+# DEFAULT_URL_REGEX (rio-backend/src/config/hints.rs), copied verbatim:
+# refresh it when Rio updates. Rio drops a regex that fails to compile
+# without saying so.
+[[hints.rules]]
+regex = '(?:https?://|mailto:|ftp://|file:|ssh:|git://|ssh://|tel:|magnet:|ipfs://|ipns://|gemini://|gopher://|news:)(?:(?:\[[:0-9a-fA-F]+(?:[:0-9a-fA-F]*)+\](?::[0-9]+)?)|[\w\-.~:/?#@!$&*+,;=%]+(?:[\(\[]\w*[\)\]])?)+(?<![,.])|(?:\.\./|\./|(?<!\w)~/|(?:[\w][\w\-.]*/)*(?<!\w)\$[A-Za-z_]\w*/|\.[\w][\w\-.]*/|(?<![\w~/])/(?!/))(?:(?=[\w\-.~:/?#@!$&*+;=%]*\.)[\w\-.~:/?#@!$&*+;=%]+(?:(?<!:) (?!\w+://)(?!\.{0,2}/)(?!~/)[\w\-.~:/?#@!$&*+;=%]*[/.])*(?<!:)(?: +(?= *$))?|(?![\w\-.~:/?#@!$&*+;=%]*\.)[\w\-.~:/?#@!$&*+;=%]+(?:(?<!:) (?!\w+://)(?!\.{0,2}/)(?!~/)[\w\-.~:/?#@!$&*+;=%]+)*(?<!:)(?: +(?= *$))?)|(?=[\w\-.~:/?#@!$&*+;=%]*\.)(?<!\$\d*)(?<!\w)[\w][\w\-.]*/[\w\-.~:/?#@!$&*+;=%]+(?<!:)(?: +(?= *$))?'
+hyperlinks = true
+action = "Open"
+mouse = { enabled = true, mods = ["Control"] }
+binding = { key = "O", mods = ["Control", "Shift"] }
+
+# Modifiers must be spelled "control": Rio 0.5.32 ignores "ctrl",
+# whatever its man page says.
+[[bindings.keys]]
+key = "escape"
+with = "control"
+action = "ToggleViMode"
+
+[[bindings.keys]]
+key = "enter"
+with = "control|shift"
+action = "CreateWindow"
+
+[[bindings.keys]]
+key = "enter"
+with = "shift"
+esc = "\u001b\r"

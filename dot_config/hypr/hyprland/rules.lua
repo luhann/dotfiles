@@ -15,7 +15,7 @@ hl.window_rule({ match = { class = "^(mpv|vlc)$" },                     opacity 
 hl.window_rule({ match = { fullscreen = true },                         opacity = "1.0 override" })
 hl.window_rule({ match = { class = "^(pavucontrol|blueman-manager)$" }, float = true })
 hl.window_rule({ match = { class = ".*" },                              suppress_event = "maximize" })
-hl.window_rule({ match = { class = "Alacritty" },                       opacity = "0.9 override 0.9 override" })
+hl.window_rule({ match = { class = "^(Alacritty|rio)$" },               opacity = "0.9 override 0.9 override" })
 hl.window_rule({ match = { class = "floating" },                        float = true })
 
 -- Layer rules

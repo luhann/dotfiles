@@ -36,12 +36,18 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 ---- MY PROGRAMS ----
 ---------------------
 
--- GUI apps go through `uwsm-app` for their own scope; the terminal doesn't,
--- as `alacritty msg` only talks to the daemon (alacritty.service). uwsm-app
--- is the shell client for uwsm's app daemon: `uwsm app` starts a Python
--- interpreter per launch.
+-- GUI apps go through `uwsm-app` for their own scope, the terminal included:
+-- Rio has no daemon, so every window is a new process. uwsm-app is the shell
+-- client for uwsm's app daemon: `uwsm app` starts a Python interpreter per
+-- launch. It costs Rio ~15 ms per window (53 -> 69 ms).
+--
+-- Alacritty, the fallback, skips uwsm-app: `alacritty msg` only talks to its
+-- daemon (alacritty.service), which already has a scope.
+--   terminal = "alacritty msg create-window"
+--   terminalFloat = terminal .. " --class floating"
 local launch = "uwsm-app -- "
-local terminal = "alacritty"
+local terminal = launch .. "rio"
+local terminalFloat = terminal .. " --app-id floating"
 local browser = launch .. "{{ .browser }}"
 local fileManager = launch .. "nemo"
 local menu = "rofi -show drun"
@@ -156,12 +162,22 @@ hl.config({
 
     input = {
         scroll_factor = 1.95,
-        {{- if eq .chassis_type "laptop" }}
-        kb_variant = "colemak_dh",
-        kb_options = "caps:super,compose:rctrl",
-        {{- end }}
+        -- Match binds against each keyboard's own layout. Otherwise they use
+        -- this global us layout, and the laptop's Colemak-DH keyboard (below)
+        -- fires SUPER+D on its S key.
+        resolve_binds_by_sym = true,
     },
 })
+{{- if eq .chassis_type "laptop" }}
+
+-- Built-in keyboard only. External QMK boards send Colemak-DH from firmware,
+-- so they keep the plain us layout set above.
+hl.device({
+    name       = "at-translated-set-2-keyboard",
+    kb_variant = "colemak_dh",
+    kb_options = "caps:super,compose:rctrl",
+})
+{{- end }}
 
 --------------------
 ---- ANIMATIONS ----
@@ -211,6 +227,7 @@ end
 HY = {
     launch = launch,
     terminal = terminal,
+    terminalFloat = terminalFloat,
     browser = browser,
     fileManager = fileManager,
     menu = menu,
