@@ -160,6 +160,23 @@ require("lazy").setup({
         -- injected into string literals elsewhere
         "regex",
       }
+      -- The manifest's rnoweb (bamonroe, untouched since 2022) ships a parser.c
+      -- older than its grammar.js: a labelled chunk with options, as in
+      -- <<setup, include=FALSE>>=, is an ERROR after which every chunk parses
+      -- as LaTeX. This fork regenerates it, renames nodes (no rinline), so its
+      -- own queries replace the bundled ones; chunk folds live in
+      -- queries/rnoweb/folds.scm. Installs re-fire TSUpdate, so this sticks.
+      vim.api.nvim_create_autocmd("User", {
+        group = vim.api.nvim_create_augroup("treesitter_parsers", { clear = true }),
+        pattern = "TSUpdate",
+        callback = function()
+          require("nvim-treesitter.parsers").rnoweb.install_info = {
+            url = "https://github.com/urtzienriquez/tree-sitter-rnoweb",
+            revision = "6628935f629000e06a01dab792c4f0309c8086bd",
+            queries = "queries",
+          }
+        end,
+      })
       -- Run on a fresh host (or to pull injected-only parsers like
       -- markdown_inline and regex that never fire FileType); regular startups
       -- skip scanning all 33 parsers and let the FileType hook install on demand.
@@ -481,6 +498,8 @@ vim.diagnostic.config({
 -- Diagnostic virtual text is coloured by the patroclus colorscheme.
 
 vim.opt.undofile = true
+vim.opt.swapfile = false
+vim.opt.writebackup = false
 
 -- first column past the 128 line width air and ruff format to
 vim.opt.colorcolumn = "129"
@@ -513,6 +532,25 @@ vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter", "CursorHold", "TermLeav
 vim.api.nvim_create_autocmd("TextYankPost", {
   group = vim.api.nvim_create_augroup("highlight_yank", { clear = true }),
   callback = function() vim.hl.on_yank() end,
+})
+
+-- :q in the last real window would leave the explorer sidebar behind, and
+-- closing that hits E444, which snacks dodges with a :vsplit that brings the
+-- buffer back. Close the sidebar first so :q quits.
+vim.api.nvim_create_autocmd("QuitPre", {
+  group = vim.api.nvim_create_augroup("sidebar_quit", { clear = true }),
+  callback = function()
+    local cur = vim.api.nvim_get_current_win()
+    if vim.api.nvim_win_get_config(cur).relative ~= "" then return end
+    for _, win in ipairs(vim.api.nvim_tabpage_list_wins(0)) do
+      if win ~= cur and vim.api.nvim_win_get_config(win).relative == "" and not vim.w[win].snacks_layout then
+        return -- another real window remains, so :q only closes this one
+      end
+    end
+    for _, picker in ipairs(Snacks.picker.get()) do
+      picker.layout:close() -- picker:close() runs too late, after :q has finished
+    end
+  end,
 })
 
 vim.opt.splitright = true
