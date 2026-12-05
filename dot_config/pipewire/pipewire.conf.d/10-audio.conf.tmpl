@@ -1,0 +1,12 @@
+# Audio overrides — the system default (pipewire.conf) fills in everything else.
+context.properties = {
+    default.clock.rate                    = 48000
+    default.clock.allowed-rates           = [ 384000 352800 192000 176400 96000 88200 48000 44100 ]
+    # The buffer for apps that don't ask for one. Laptops keep PipeWire's own
+    # 1024 (21 ms at 48 kHz) for fewer wakeups on battery; the size never
+    # changes the samples, and apps that want low latency still get down to
+    # min-quantum.
+    default.clock.quantum                 = {{ if eq .chassis_type "laptop" }}1024{{ else }}256{{ end }}
+    default.clock.min-quantum             = 32
+    default.clock.max-quantum             = 2048
+}

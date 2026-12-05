@@ -6,6 +6,11 @@ install.sh
 {{- if not .has_nvidia }}
 bin/prime-run # nouveau offload wrapper, only for the hybrid-GPU laptop
 {{- end }}
+{{- if ne .chezmoi.hostname "replicant" }}
+# DT 990 headphone EQ (aimed at the KA15) and the KA15 + Onyx combined sink
+.config/pipewire/pipewire.conf.d/sink-eq.conf
+.config/pipewire/combine-sink.conf
+{{- end }}
 
 # remove all these configs from codespaces and servers
 {{- if or .codespaces (eq .chassis_type "server") }}
