@@ -18,9 +18,13 @@ fish_add_path --global \
     ~/.ghcup/bin \
     $texlive[-1] \
     ~/applications/cmdstan/bin \
+    ~/applications/elan/bin \
     ~/applications/xbps/usr/bin
 
 # Environment variables
+# elan (Lean toolchain manager) lives outside its default ~/.elan; its shims
+# look for toolchains under ELAN_HOME
+set -gx ELAN_HOME ~/applications/elan
 set -gx EDITOR nvim
 set -gx VISUAL nvim
 {{- if ne .chassis_type "server" }}
