@@ -1,0 +1,18 @@
+[Unit]
+Description=Mic-mute light following the default microphone
+PartOf=graphical-session.target
+After=graphical-session.target pipewire-pulse.socket
+Requisite=graphical-session.target
+# Only machines with a mic-mute LED (doppel); elsewhere the unit is skipped.
+ConditionPathExists=/sys/class/leds/platform::micmute
+
+[Service]
+ExecStart=%h/bin/micled --daemon
+# A pipewire-pulse restart (after an upgrade, say) closes the socket and
+# micled exits with an error; start again once the server is back.
+Restart=on-failure
+RestartSec=3
+Slice=background-graphical.slice
+
+[Install]
+WantedBy=graphical-session.target

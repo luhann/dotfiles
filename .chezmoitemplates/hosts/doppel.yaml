@@ -1,0 +1,10 @@
+# doppel: ThinkPad T14 Gen 2a (Ryzen 5 PRO 5650U), gestalt's replacement.
+# All-AMD, so no nvidia; the internal panel is the only named output.
+chassis_type: laptop
+hwmon_chip: k10temp
+monitors:
+  - output: "eDP-1"
+    mode: "preferred"
+    position: "auto"
+    scale: "auto"
+    bitdepth: 10
