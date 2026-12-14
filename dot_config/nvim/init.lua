@@ -214,6 +214,10 @@ require("lazy").setup({
   {
     "R-nvim/R.nvim",
     lazy = false,
+    -- Its filetype plugins (R, Rmd, Quarto, Rnoweb, Typst...) run make and R
+    -- on first use; without R that's only errors, e.g. on the rescue stick.
+    -- cond, not enabled, so :Lazy clean keeps it installed there.
+    cond = vim.fn.executable("R") == 1,
     config = function()
       -- Create a table with the options to be passed to setup()
       ---@type RConfigUserOpts
