@@ -6,6 +6,14 @@ install.sh
 {{- if not .has_nvidia }}
 bin/prime-run # nouveau offload wrapper, only for the hybrid-GPU laptop
 {{- end }}
+# oo7 replaces gnome-keyring only where its PAM module and daemon are installed
+{{- if not (and (stat "/usr/lib64/security/pam_oo7.so") (stat (joinPath .chezmoi.homeDir ".cargo/bin/oo7-daemon"))) }}
+.config/systemd/user/oo7-daemon.service
+.config/systemd/user/default.target.wants/oo7-daemon.service
+.config/systemd/user/gnome-keyring-daemon.service
+.config/systemd/user/gnome-keyring-daemon.socket
+.local/share/dbus-1
+{{- end }}
 {{- if ne .chezmoi.hostname "replicant" }}
 # DT 990 headphone EQ (aimed at the KA15) and the KA15 + Onyx combined sink
 .config/pipewire/pipewire.conf.d/sink-eq.conf

@@ -1,0 +1,4 @@
+# shadows gnome-keyring's activation file, which would otherwise spawn it to contest org.freedesktop.secrets
+[D-BUS Service]
+Name=org.gnome.keyring
+Exec=/bin/false

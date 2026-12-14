@@ -1,0 +1,29 @@
+# upstream server/data/oo7-daemon.service.in, ExecStart pointed at `cargo install oo7-daemon`
+[Unit]
+Description=Secret service (oo7 implementation)
+
+[Service]
+Type=dbus
+BusName=org.freedesktop.secrets
+StandardError=journal
+ExecStart=%h/.cargo/bin/oo7-daemon
+Restart=on-failure
+TimeoutStartSec=30s
+TimeoutStopSec=30s
+ImportCredential=oo7.keyring-encryption-password
+
+NoNewPrivileges=true
+SupplementaryGroups=
+PrivateUsers=yes
+ProtectSystem=full
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateNetwork=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+MemoryDenyWriteExecute=yes
+ProtectClock=yes
+
+[Install]
+WantedBy=default.target
