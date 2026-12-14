@@ -14,6 +14,14 @@ update_check = false
 {{- end }}
 dialect = "uk"
 
+## Keep data in the XDG location. Since 18.24 the default is ~/.atuin/data, with
+## ~/.local/share/atuin only as a legacy fallback, so fresh installs diverged.
+## Skipped on a host whose only data is in ~/.atuin/data, so apply never points
+## atuin at an empty dir: move that directory to ~/.local/share/atuin first.
+{{- if or (stat (joinPath .chezmoi.homeDir ".local/share/atuin")) (not (stat (joinPath .chezmoi.homeDir ".atuin/data"))) }}
+data_dir = {{ joinPath .chezmoi.homeDir ".local/share/atuin" | quote }}
+{{- end }}
+
 ## prefix, fulltext, fuzzy, skim, daemon-fuzzy (in-memory index served by the daemon)
 search_mode = "daemon-fuzzy"
 
@@ -35,6 +43,10 @@ name = "patroclus"
 
 [stats]
 ignored_commands = ["cd", "ls", "z", "vi"]
+
+[logs]
+## XDG state dir rather than the default ~/.atuin/logs, so ~/.atuin isn't needed
+dir = {{ joinPath .chezmoi.homeDir ".local/state/atuin" | quote }}
 
 [daemon]
 {{- if ne .chassis_type "server" }}
