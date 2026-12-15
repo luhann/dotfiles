@@ -123,11 +123,16 @@ if status --is-interactive
 
     # OS-specific package management
 {{- if $isGentoo }}
-    abbr --add einstall "sudo emerge --ask --verbose"
+    # run0 runs emerge as a transient unit; naming it emerge.service lets
+    # efreeze/ethaw pause and resume the build, and stops a second emerge
+    # starting the same way while one is running
+    abbr --add einstall "sudo --unit=emerge emerge --ask --verbose"
     # --changed-use: rebuild only when an enabled flag changes, not whenever
     # an ebuild's IUSE does
-    abbr --add eupdate "sudo emerge --ask --verbose --update --deep --changed-use @world"
-    abbr --add edepclean "sudo emerge --ask --depclean"
+    abbr --add eupdate "sudo --unit=emerge emerge --ask --verbose --update --deep --changed-use @world"
+    abbr --add edepclean "sudo --unit=emerge emerge --ask --depclean"
+    abbr --add efreeze "sudo systemctl freeze emerge"
+    abbr --add ethaw "sudo systemctl thaw emerge"
     abbr --add esync "sudo eix-sync"
     abbr --add esearch "eix"
 {{- end}}
