@@ -72,6 +72,68 @@ require("lazy").setup({
         end,
       },
       explorer = {},
+      image = {
+        -- hover float on CursorMoved rather than inline virtual lines: a dense
+        -- .tex/.Rnw paper otherwise compiles dozens of inline formulas at once
+        -- and shifts buffer lines as the cursor enters and leaves math nodes
+        doc = { inline = false, float = true },
+        -- LaTeX \includegraphics{figures/foo} omits the extension
+        resolve = function(file, src)
+          if vim.fn.fnamemodify(src, ":e") == "" and not src:find("^%w%w+://") then
+            local base = vim.fs.dirname(file) .. "/" .. src
+            for _, ext in ipairs({ ".pdf", ".png", ".jpg", ".jpeg", ".webp" }) do
+              if vim.fn.filereadable(base .. ext) == 1 then return base .. ext end
+            end
+          end
+        end,
+        convert = {
+          magick = {
+            math = { "-density", 192, "{src}[{page}]", "-trim", "+repage" },
+          },
+        },
+        math = {
+          latex = {
+            packages = { "amsmath", "amssymb", "amsfonts", "amscd", "bm", "mathrsfs", "mathtools", "siunitx" },
+            -- article + geometry rather than standalone.cls (absent from the slim
+            -- TeX Live install); magick -trim crops to the ink bounding box anyway.
+            -- Operators from patroclus.sty (which itself needs LuaLaTeX/fontspec)
+            -- are predeclared with \providecommand so imported .rnw chapters work.
+            tpl = [[
+              \documentclass[12pt]{article}
+              \usepackage[paperwidth=15cm,paperheight=30cm,margin=0.5cm]{geometry}
+              \usepackage{${packages}}
+              \pagestyle{empty}
+              \providecommand{\alr}{\operatorname{alr}}
+              \providecommand{\clr}{\operatorname{clr}}
+              \providecommand{\ilr}{\operatorname{ilr}}
+              \providecommand{\rclr}{\operatorname{rclr}}
+              \providecommand{\Var}{\operatorname{Var}}
+              \providecommand{\Cov}{\operatorname{Cov}}
+              \providecommand{\closure}{\mathscr{C}}
+              \begin{document}
+              ${header}
+              { \${font_size} \selectfont
+                \color[HTML]{${color}}
+              ${content}}
+              \end{document}]],
+          },
+        },
+        config = function()
+          local envs = require("snacks.image.terminal").envs()
+          if not (envs[1] and envs[1].name == "rio") then
+            table.insert(envs, 1, {
+              name = "rio",
+              terminal = "rio",
+              env = { TERM_PROGRAM = "rio" },
+              supported = true,
+              placeholders = true,
+            })
+          end
+          vim.schedule(function()
+            Snacks.util.set_hl({ Math = { fg = require("patroclus").colors.headline } }, { prefix = "SnacksImage" })
+          end)
+        end,
+      },
       input = {},
       notifier = {},
       quickfile = {},
