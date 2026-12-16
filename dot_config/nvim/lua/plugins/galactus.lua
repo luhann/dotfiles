@@ -296,6 +296,14 @@ if vim.fn.executable('jj') == 1 then
       refresh(ev.buf, true)
     end,
   })
+  vim.api.nvim_create_autocmd('User', {
+    group = jj_group,
+    pattern = 'JjChanged',
+    callback = function()
+      jj_by_root = {}
+      refresh(vim.api.nvim_get_current_buf(), true)
+    end,
+  })
   -- lualine loads on VeryLazy, after the first buffer's BufEnter
   refresh(vim.api.nvim_get_current_buf(), true)
 end

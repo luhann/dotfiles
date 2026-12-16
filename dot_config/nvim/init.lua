@@ -41,7 +41,7 @@ require("lazy").setup({
         { "<leader>a", group = "ai" },
         { "<leader>b", group = "buffer" },
         { "<leader>f", group = "find" },
-        { "<leader>g", group = "git (repo)" },
+        { "<leader>g", group = "vcs (jj/git)" },
         { "<leader>h", group = "hunk" },
         { "<leader>s", group = "symbols" },
         { "<leader>t", group = "terminal" },

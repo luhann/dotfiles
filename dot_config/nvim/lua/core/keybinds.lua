@@ -120,12 +120,12 @@ map("n", "z=", function()
   end
 end, { desc = "Spelling suggestions" })
 
--- Git: repo-wide pickers. Hunk actions on the current buffer are <leader>h*,
--- set per buffer in gitsigns' on_attach (init.lua)
-map("n", "<leader>gl", function() Snacks.picker.git_log() end, { desc = "Git log" })
-map("n", "<leader>gL", function() Snacks.picker.git_log_file() end, { desc = "Git log (file)" })
-map("n", "<leader>gs", function() Snacks.picker.git_status() end, { desc = "Git status" })
-map("n", "<leader>gd", function() Snacks.picker.git_diff() end, { desc = "Changed hunks (repo)" })
+-- VCS: repo-wide pickers (native jj inside .jj repos, git_* fallback elsewhere).
+-- Hunk actions on the current buffer remain <leader>h*, set in gitsigns' on_attach.
+map("n", "<leader>gl", function() require("core.jj").log() end, { desc = "VCS log" })
+map("n", "<leader>gL", function() require("core.jj").log({ current_file = true }) end, { desc = "VCS log (file)" })
+map("n", "<leader>gs", function() require("core.jj").status() end, { desc = "VCS status" })
+map("n", "<leader>gd", function() require("core.jj").diff() end, { desc = "Changed hunks (repo)" })
 map("n", "<leader>gp", function() Snacks.picker.gh_pr() end, { desc = "GitHub pull requests" })
 map("n", "<leader>gi", function() Snacks.picker.gh_issue() end, { desc = "GitHub issues" })
 
