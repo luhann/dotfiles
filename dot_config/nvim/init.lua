@@ -349,7 +349,47 @@ vim.lsp.config("lua_ls", {
   },
 })
 
+local trust = require("core.trust")
+vim.api.nvim_create_user_command("Trust", function() trust.manage() end, {
+  desc = "Manage trusted workspaces for gated language servers",
+})
+
+local cargo_workspaces = {}
 vim.lsp.config("rust_analyzer", {
+  -- only in trusted folders: see lua/core/trust.lua
+  root_dir = trust.guard({
+    name = "rust_analyzer",
+    bins = { "cargo" },
+    risk = "rust-analyzer will run its build scripts, proc macros and cargo config",
+    library_dirs = function()
+      local home = vim.uv.os_homedir()
+      local cargo = vim.env.CARGO_HOME or home .. "/.cargo"
+      local rustup = vim.env.RUSTUP_HOME or home .. "/.rustup"
+      return { cargo .. "/registry/src", cargo .. "/git/checkouts", rustup .. "/toolchains", "/usr/lib/rust" }
+    end,
+    detect = function(fname)
+      local crate = vim.fs.root(fname, "Cargo.toml")
+      local folder = crate or vim.fs.root(fname, { "rust-project.json", ".jj", ".git" }) or vim.fs.dirname(fname)
+      return folder, crate
+    end,
+    resolve = function(fname, _, crate, on_dir)
+      if not crate then
+        return on_dir(vim.fs.root(fname, "rust-project.json") or vim.fs.root(fname, { ".jj", ".git" }))
+      end
+      if cargo_workspaces[crate] then return on_dir(cargo_workspaces[crate]) end
+      -- run in the crate, so its own rust-toolchain.toml picks the toolchain
+      vim.system({ "cargo", "metadata", "--no-deps", "--format-version", "1" }, { cwd = crate, text = true },
+        vim.schedule_wrap(function(out)
+          if out.code ~= 0 then
+            vim.notify(("rust-analyzer: cargo metadata failed in %s\n%s"):format(crate, out.stderr), vim.log.levels.WARN)
+            return
+          end
+          local root = vim.json.decode(out.stdout).workspace_root
+          cargo_workspaces[crate] = root and vim.fs.normalize(root) or crate
+          on_dir(cargo_workspaces[crate])
+        end))
+    end,
+  }),
   capabilities = {
     experimental = { serverStatusNotification = true },
   },
@@ -438,6 +478,39 @@ vim.api.nvim_create_autocmd("LspAttach", {
   end,
 })
 
+vim.lsp.config("hls", {
+  -- gated like rust-analyzer: runs cabal/stack Setup.hs, Template Haskell and
+  -- hie.yaml bios programs. Ready for when "hls" is enabled below.
+  root_dir = trust.guard({
+    name = "hls",
+    bins = { "haskell-language-server-wrapper", "haskell-language-server" },
+    risk = "hls will run cabal/stack, Template Haskell and hie.yaml bios programs",
+    library_dirs = function()
+      local home = vim.uv.os_homedir()
+      local cabal = vim.env.CABAL_DIR or home .. "/.cabal"
+      return {
+        cabal .. "/packages",
+        cabal .. "/store",
+        vim.env.STACK_ROOT or home .. "/.stack",
+        (vim.env.GHCUP_INSTALL_BASE_PREFIX or home) .. "/.ghcup",
+      }
+    end,
+    detect = function(fname)
+      -- files only: ghcup's ~/.cabal directory would otherwise match %.cabal$
+      local project = vim.fs.root(fname, function(name, path)
+        if name == "hie.yaml" or name == "stack.yaml" or name == "cabal.project" or name == "package.yaml"
+          or name:match("%.cabal$") ~= nil then
+          local st = vim.uv.fs_stat(path .. "/" .. name)
+          return st ~= nil and st.type == "file"
+        end
+        return false
+      end)
+      local folder = project or vim.fs.root(fname, { ".jj", ".git" }) or vim.fs.dirname(fname)
+      return folder, project or vim.fs.dirname(fname)
+    end,
+  }),
+})
+
 -- hls lenses show the inferred signature above unannotated bindings; grx
 -- (nvim's default codelens.run map) inserts it
 vim.api.nvim_create_autocmd("LspAttach", {
@@ -465,7 +538,7 @@ vim.lsp.config("tinymist", {
 vim.lsp.enable({
   "air",
   "jarl",
-  "hls",
+  -- "hls", -- paused; already gated via core.trust above when re-enabled
   "lua_ls",
   "rust_analyzer",
   "texlab",
