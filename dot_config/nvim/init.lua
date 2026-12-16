@@ -279,7 +279,13 @@ require("lazy").setup({
   {
     "saghen/blink.cmp",
     version = '1.*',
-    -- Loading it runs git and sha256sum against its fuzzy library, ~10ms.
+    -- The fuzzy matcher is built here from source and blink's Cargo.lock,
+    -- not downloaded prebuilt from GitHub, whose checksum comes from the same
+    -- release. Its build.rs replaces a download's version file with the
+    -- commit built. Without cargo (shard1) nothing is built and the Lua
+    -- matcher is used.
+    build = vim.fn.executable("cargo") == 1 and "cargo build --release --locked" or nil,
+    -- Loading it runs git against its checkout, ~10ms.
     -- A server that attaches before the first insert is offered nvim's own
     -- completion capabilities, which lack only blink's resolve/insert-mode
     -- extras.
@@ -289,7 +295,8 @@ require("lazy").setup({
       -- off by default; the patroclus colorscheme already styles the window
       signature = { enabled = true },
       fuzzy = {
-        implementation = "rust",
+        implementation = vim.fn.executable("cargo") == 1 and "rust" or "lua",
+        prebuilt_binaries = { download = false },
       },
       sources = {
         default = { "lazydev", "lsp", "path", "snippets", "buffer" },
