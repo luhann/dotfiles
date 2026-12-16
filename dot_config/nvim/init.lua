@@ -72,6 +72,22 @@ require("lazy").setup({
         end,
       },
       explorer = {},
+      gh = {
+        -- match the 128-column editor width rather than the 80-col default
+        diff = { wrap = 128 },
+        config = function()
+          -- snacks.gh hardcodes GitHub's light-theme hexes for these four base groups
+          vim.schedule(function()
+            local c = require("patroclus").colors
+            Snacks.util.set_hl({
+              Green = { fg = c.sage },
+              Purple = { fg = c.plum },
+              Gray = { fg = c.muted },
+              Red = { fg = c.red },
+            }, { prefix = "SnacksGh" })
+          end)
+        end,
+      },
       image = {
         -- hover float on CursorMoved rather than inline virtual lines: a dense
         -- .tex/.Rnw paper otherwise compiles dozens of inline formulas at once
@@ -142,6 +158,17 @@ require("lazy").setup({
       -- on every typing pause in insert and cmdline mode
       words = { modes = { "n" } },
       terminal = {},
+      zen = {
+        -- dim links to DiagnosticUnnecessary (Comment italic) and dims outside
+        -- a 20-line scope, which turns prose and papers mostly italic grey
+        toggles = { dim = false },
+        win = {
+          -- 128 text columns (matching colorcolumn = 129) plus sign/number gutter
+          width = 136,
+          -- solid black margins so underlying splits don't bleed through
+          backdrop = { transparent = false },
+        },
+      },
       picker = {
         sources = {
           explorer = {

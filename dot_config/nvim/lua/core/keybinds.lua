@@ -126,8 +126,14 @@ map("n", "<leader>gl", function() require("core.jj").log() end, { desc = "VCS lo
 map("n", "<leader>gL", function() require("core.jj").log({ current_file = true }) end, { desc = "VCS log (file)" })
 map("n", "<leader>gs", function() require("core.jj").status() end, { desc = "VCS status" })
 map("n", "<leader>gd", function() require("core.jj").diff() end, { desc = "Changed hunks (repo)" })
-map("n", "<leader>gp", function() Snacks.picker.gh_pr() end, { desc = "GitHub pull requests" })
-map("n", "<leader>gi", function() Snacks.picker.gh_issue() end, { desc = "GitHub issues" })
+map("n", "<leader>gp", function() Snacks.picker.gh_pr() end, { desc = "GitHub pull requests (open)" })
+map("n", "<leader>gP", function() Snacks.picker.gh_pr({ state = "all" }) end, { desc = "GitHub pull requests (all)" })
+map("n", "<leader>gi", function() Snacks.picker.gh_issue() end, { desc = "GitHub issues (open)" })
+map("n", "<leader>gI", function() Snacks.picker.gh_issue({ state = "all" }) end, { desc = "GitHub issues (all)" })
+
+-- Zen / split zoom
+map("n", "<leader>z", function() Snacks.zen() end, { desc = "Toggle zen mode" })
+map("n", "<leader>Z", function() Snacks.zen.zoom() end, { desc = "Toggle split zoom" })
 
 -- Buffers
 map("n", "<leader>bd", function() Snacks.bufdelete() end, { desc = "Delete buffer (keep layout)" })
