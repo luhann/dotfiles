@@ -18,17 +18,22 @@ map("n", "dd", function()
     return "dd"
   end
 end, { expr = true, desc = "Smart dd" })
-map({ "n", "x" }, "<leader>o", function()
-  -- window-local: `set wrap!` also flips the global value, which then leaks
-  -- into every buffer opened afterwards
-  if vim.bo.buftype == "" then vim.wo.wrap = not vim.wo.wrap end
-end, { desc = "Toggle line wrap" })
+Snacks.toggle.new({
+  id = "wrap",
+  name = "Line Wrap",
+  get = function() return vim.wo.wrap end,
+  set = function(state)
+    -- window-local: `set wrap!` also flips the global value, which then leaks
+    -- into every buffer opened afterwards
+    if vim.bo.buftype == "" then vim.wo.wrap = state end
+  end,
+}):map("<leader>o", { mode = { "n", "x" } })
 -- remap normal mode command to semi-colon
 map("n", ";", ":")
 map("n", ",", ";", { desc = "Repeat last f/t jump" })
 
 -- F11 toggles spellcheck (window-local, so it doesn't leak into other splits or bigfiles)
-map({ "n", "i" }, "<F11>", function() vim.wo.spell = not vim.wo.spell end, { desc = "Toggle spellcheck" })
+Snacks.toggle.option("spell", { name = "Spelling" }):map("<F11>", { mode = { "n", "i" } })
 
 -- File explorer
 map("n", "<leader>e", function() Snacks.explorer() end, { desc = "Toggle explorer" })
@@ -67,9 +72,30 @@ map("t", "<C-]>", [[<C-\><C-n>]], { desc = "Exit terminal mode" })
 map("n", "<leader>rs", ":%s/\\<<C-r><C-w>\\>/", { desc = "Search/Replace word under cursor" })
 map("v", "<leader>r", [[:s/\%V]], { desc = "Search/Replace inside selection" })
 
--- Inlay hints toggle
-map("n", "<leader>ih", function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled()) end,
-  { desc = "Toggle inlay hints" })
+-- UI / inspection toggles (live state shown in which-key)
+Snacks.toggle.inlay_hints():map("<leader>ih")
+Snacks.toggle.words():map("<leader>iw")
+Snacks.toggle.dim():map("<leader>id")
+Snacks.toggle.new({
+  id = "math_preview",
+  name = "Math Preview",
+  get = function()
+    local math_cfg = package.loaded["snacks.image"] and Snacks.image.config.math or Snacks.config.image.math
+    return not math_cfg or math_cfg.enabled ~= false
+  end,
+  set = function(state)
+    Snacks.config.image.math = Snacks.config.image.math or {}
+    Snacks.config.image.math.enabled = state
+    if package.loaded["snacks.image"] then
+      Snacks.image.config.math.enabled = state
+      if state then
+        Snacks.image.doc.hover()
+      else
+        Snacks.image.doc.hover_close()
+      end
+    end
+  end,
+}):map("<leader>im")
 
 -- Runs the 'makeprg' (default is 'make')
 map("n", "<leader>m", "<cmd>make<CR>", { desc = "Build project" })
@@ -84,12 +110,19 @@ map("n", "grt", function() Snacks.picker.lsp_type_definitions() end, { desc = "G
 -- K is left alone: nvim maps it to vim.lsp.buf.hover on attach, but only where
 -- 'keywordprg' is still the default, so :help/man lookups survive elsewhere
 map({ "n", "v" }, "<leader>lf", vim.lsp.buf.format, { desc = "Format code" })
+Snacks.toggle.new({
+  id = "format_on_save",
+  name = "Format on Save",
+  get = function() return not vim.g.disable_autoformat end,
+  set = function(state) vim.g.disable_autoformat = not state end,
+}):map("<leader>lF")
 -- [d/]d are nvim defaults; the error-only variants take a count the same way
 map("n", "[e", function() vim.diagnostic.jump({ count = -vim.v.count1, severity = vim.diagnostic.severity.ERROR }) end,
   { desc = "Previous error" })
 map("n", "]e", function() vim.diagnostic.jump({ count = vim.v.count1, severity = vim.diagnostic.severity.ERROR }) end,
   { desc = "Next error" })
 map("n", "<leader>xl", vim.diagnostic.open_float, { desc = "Show line diagnostics" })
+Snacks.toggle.diagnostics():map("<leader>xt")
 
 -- Picker keybinds
 map("n", "<leader>ff", function() Snacks.picker.files() end, { desc = "Find files" })

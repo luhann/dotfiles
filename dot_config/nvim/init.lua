@@ -43,6 +43,8 @@ require("lazy").setup({
         { "<leader>f", group = "find" },
         { "<leader>g", group = "vcs (jj/git)" },
         { "<leader>h", group = "hunk" },
+        { "<leader>i", group = "toggles" },
+        { "<leader>l", group = "lsp" },
         { "<leader>s", group = "symbols" },
         { "<leader>t", group = "terminal" },
         { "<leader>x", group = "diagnostics" },
@@ -651,6 +653,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
       group = format_group,
       buffer = ev.buf,
       callback = function()
+        if vim.g.disable_autoformat or vim.b[ev.buf].disable_autoformat then return end
         -- format() complains when the client has gone; just skip then
         if vim.lsp.buf_is_attached(ev.buf, client.id) then
           vim.lsp.buf.format({ bufnr = ev.buf, id = client.id, timeout_ms = 1000 })
